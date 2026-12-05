@@ -1,9 +1,25 @@
 services:
   - type: web
-    name: brand-matrix-api
+    name: api-matriz-beneficios
     runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 2 --timeout 120
+    plan: 0.5c-512mb
+    region: virginia
+    branch: main
+    autoDeployTrigger: 'off'
+    buildCommand: pip install -r requirements.txt && python swipe_brain/warm_tokenizer.py
+    preDeployCommand: python deploy_prepare.py
+    startCommand: uvicorn combined:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.12.16
+      - key: TIKTOKEN_CACHE_DIR
+        value: /opt/render/project/src/tokenizer-cache
+      - key: DATABASE_URL
+        sync: false
+      - key: SWIPE_EMBEDDING_ENABLED
+        value: '0'
+      - key: SWIPE_INGESTION_ENABLED
+        value: '0'
+      - key: SWIPE_ADMIN_ENABLED
+        value: '0'
