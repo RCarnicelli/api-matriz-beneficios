@@ -28,5 +28,7 @@ if __name__ == '__main__':
     try:
         prepare_deploy()
     except Exception as error:
+        print("Etapa:", "DATABASE_URL ausente" if not __import__("os").environ.get("DATABASE_URL") else "DATABASE_URL presente", flush=True)
+        print("Origem:", [(frame.filename.rsplit("/",1)[-1], frame.lineno) for frame in __import__("traceback").extract_tb(error.__traceback__)], flush=True)
         print("Diagnóstico seguro:", type(error).__name__, "SQLSTATE=", getattr(error, "sqlstate", None), flush=True)
         raise SystemExit('Preparação do banco não concluída; publicação interrompida.') from None
