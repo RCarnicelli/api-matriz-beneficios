@@ -27,5 +27,6 @@ def prepare_deploy():
 if __name__ == '__main__':
     try:
         prepare_deploy()
-    except Exception:
+    except Exception as error:
+        print("Diagnóstico seguro:", type(error).__name__, "SQLSTATE=", getattr(error, "sqlstate", None), flush=True)
         raise SystemExit('Preparação do banco não concluída; publicação interrompida.') from None
